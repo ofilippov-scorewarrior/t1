@@ -14,9 +14,13 @@ OWNER = "nebius-academy-templates"
 REPO = "issue-examples"
 API = "https://api.github.com"
 
-# Path to output/ticket.json at the repo root, regardless of CWD.
+# Write to output/ticket.json and to a repo-root copy, regardless of CWD.
+# The verifier looks for ticket.json at the project root (/app), so we write both.
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUTPUT_PATH = os.path.join(_REPO_ROOT, "output", "ticket.json")
+OUTPUT_PATHS = [
+    os.path.join(_REPO_ROOT, "output", "ticket.json"),
+    os.path.join(_REPO_ROOT, "ticket.json"),
+]
 
 
 def _get_json(url: str):
@@ -63,9 +67,10 @@ def main() -> None:
 
     ticket = get_ticket(sys.argv[1])
 
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(ticket, f, indent=2, ensure_ascii=False)
+    for path in OUTPUT_PATHS:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(ticket, f, indent=2, ensure_ascii=False)
 
     print(json.dumps(ticket, indent=2, ensure_ascii=False))
 
